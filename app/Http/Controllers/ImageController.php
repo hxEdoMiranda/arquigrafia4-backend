@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Image\StoreImageRequest;
 use App\Http\Requests\Image\UpdateImageRequest;
 use App\Http\Resources\ImageResource;
+use App\Http\Searches\ImageSearch;
 use Illuminate\Support\Facades\Storage;
 use App\Jobs\TileImage;
 use App\Models\Location;
@@ -23,13 +24,10 @@ class ImageController extends Controller
 {
     private int $pageSize = 50;
 
-    public function index()
+    public function index(Request $request)
     {
-        $images = VRACImage::with([
-            'subjects',
-            'dates',
-            'titles',
-        ])->inRandomOrder()->paginate($this->pageSize);
+        $builder = ImageSearch::build($request);
+        $images = $builder->paginate($this->pageSize);
 
         return ImageResource::collection($images);
     }
